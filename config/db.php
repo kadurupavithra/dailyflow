@@ -1,14 +1,27 @@
+
 <?php
+
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
-$host = 'localhost';
-$user = 'root';
-$password = '';
-$database = 'daily_tracker';
-$port = 3307; // Change to 3306 if that is your MySQL port.
+
+$host = getenv('MYSQLHOST');
+$port = (int)(getenv('MYSQLPORT') ?: 3306);
+$user = getenv('MYSQLUSER');
+$password = getenv('MYSQLPASSWORD');
+$database = getenv('MYSQLDATABASE');
+
 try {
-    $conn = new mysqli($host, $user, $password, $database, $port);
+    $conn = new mysqli(
+        $host,
+        $user,
+        $password,
+        $database,
+        $port
+    );
+
     $conn->set_charset('utf8mb4');
-} catch (mysqli_sql_exception $e) {
+
+} catch (Throwable $e) {
+    error_log('Database error: ' . $e->getMessage());
     http_response_code(500);
-    exit('Database connection failed. Check config/db.php and make sure MySQL is running. Details: ' . htmlspecialchars($e->getMessage()));
+    exit('Database connection failed.');
 }
